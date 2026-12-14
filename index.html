@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boy or girl? Place your bet</title>
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="Boy or girl? Place your bet">
+<meta property="og:description" content="Our family baby pool. Pick a side, stake your play coins and guess the date and weight.">
+<meta name="description" content="Our family baby pool. Pick a side, stake your play coins and guess the date and weight.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15131d);--ink:light-dark(#1c1a26,#f3f1f8);--mute:light-dark(#625e72,#aaa5bb);--card:light-dark(#f4f3f8,#211e2c);--line:light-dark(#e2e0ea,#34303f);--boy:#2f6fe4;--girl:#e8487a;--gold:#ffc62e;--goldInk:#2a2000}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Fredoka,Nunito,system-ui,sans-serif;line-height:1.05;margin:0}
+h2{font-size:26px;margin-bottom:14px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 18px;font-weight:800}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:28px 0 18px}
+header p{margin:8px 0 0;color:var(--mute);font-weight:600}
+h1{font-size:clamp(34px,6vw,52px)}
+#status{margin:10px 0 0;font-weight:700;color:var(--mute)}
+#status:empty{display:none}
+</style>
+<header class="wrap">
+  <h1 id="title">Boy or girl? Place your bets.</h1>
+  <p id="sub">Play money only. Winner takes the bragging rights.</p>
+  <p id="status">Loading…</p>
+</header>
+
+<style>
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:min(46vh,380px)}
+.side{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:22px clamp(16px,4vw,40px);color:#fff;position:relative;overflow:hidden}
+.side.boy{background:var(--boy)}.side.girl{background:var(--girl);text-align:end;align-items:flex-end}
+.side .lbl{font-family:Fredoka,sans-serif;font-size:clamp(22px,4vw,30px);font-weight:600}
+.side .big{font-size:clamp(64px,13vw,124px);font-weight:700}
+.side .info{font-weight:700;opacity:.92}
+.pays{display:inline-block;align-self:flex-start;background:#fff;color:#1c1a26;border-radius:99px;padding:4px 12px;font-weight:800;font-size:15px}
+.girl .pays{align-self:flex-end}
+.side svg{position:absolute;top:18px;width:clamp(70px,14vw,130px);height:auto;opacity:.28}
+.boy svg{right:18px}.girl svg{left:18px}
+.potbar{background:var(--gold);color:var(--goldInk);text-align:center;padding:12px 16px;font-weight:800;font-size:18px}
+.split{display:flex;height:12px}.split i{display:block;transition:width .5s}
+#reveal{display:none;padding:26px 0;text-align:center;color:#fff}
+#reveal.on{display:block}
+#reveal .big{font-size:clamp(40px,8vw,72px)}
+#reveal p{margin:10px auto 0;max-width:640px;font-weight:700}
+</style>
+<section aria-label="Live odds">
+  <div id="reveal"><div class="wrap"><div class="big" id="revTitle"></div><p id="revText"></p></div></div>
+  <div class="board">
+    <div class="side boy">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#fff" d="M30 14h40l18 16-12 14-8-6v50H32V38l-8 6-12-14z"/></svg>
+      <span class="lbl">Boy</span>
+      <span class="big" id="bPct">–</span>
+      <span class="info" id="bInfo">No bets yet</span>
+      <span class="pays" id="bPays">pays –</span>
+    </div>
+    <div class="side girl">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#fff" d="M30 14h40l18 16-12 14-8-6 10 50H30l10-50-8 6-12-14z"/></svg>
+      <span class="lbl">Girl</span>
+      <span class="big" id="gPct">–</span>
+      <span class="info" id="gInfo">No bets yet</span>
+      <span class="pays" id="gPays">pays –</span>
+    </div>
+  </div>
+  <div class="split" aria-hidden="true"><i id="barB" style="width:50%;background:var(--boy)"></i><i id="barG" style="width:50%;background:var(--girl)"></i></div>
+  <div class="potbar" id="pot">Pot: 0 coins</div>
+</section>
+
+<style>
+#clues{padding:30px 18px 0}
+#clues ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+#clues li{background:var(--card);border-radius:16px;padding:14px 16px;font-weight:700;border-inline-start:6px solid var(--gold)}
+#clueLink{display:inline-block;margin-top:12px;font-weight:800;color:var(--ink)}
+#clues[hidden]{display:none}
+</style>
+<section id="clues" class="wrap" aria-labelledby="clueH" hidden>
+  <h2 id="clueH">The clues</h2>
+  <ul id="clueList"></ul>
+  <a id="clueLink" href="#" target="_blank" rel="noopener" hidden>See the announcement post</a>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;padding:34px 18px 10px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.card{background:var(--card);border-radius:20px;padding:22px}
+label{display:block;font-weight:800;margin:14px 0 6px}
+.sub label{margin-top:0;font-weight:600}
+input,select,textarea{width:100%;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);color:var(--ink)}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick button{background:var(--bg);color:var(--ink);border:3px solid var(--line);min-height:56px;font-size:18px}
+.pick button[aria-pressed=true].b{background:var(--boy);border-color:var(--boy);color:#fff}
+.pick button[aria-pressed=true].g{background:var(--girl);border-color:var(--girl);color:#fff}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.go{background:var(--gold);color:var(--goldInk);width:100%;margin-top:20px;font-size:18px;min-height:52px}
+.ghost{background:transparent;color:var(--mute);text-decoration:underline;padding:0 4px;min-height:32px}
+.note{color:var(--mute);font-size:14px;margin:10px 0 0}
+#msg{font-weight:800;margin:10px 0 0}#msg:empty{display:none}
+fieldset{border:0;padding:0;margin:0}
+fieldset:disabled{opacity:.55}
+.wallet{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;margin:18px 0 4px;font-weight:800}
+.wallet b{font-family:Fredoka,sans-serif;font-size:24px}
+.wallet.over{background:#c62828;color:#fff}
+.prop{border-top:1px solid var(--line);padding:14px 0 2px}
+.prop h3{font:700 17px/1.2 Fredoka,sans-serif;margin:0}
+.prop .odds{display:inline-block;margin:4px 0 8px;background:var(--gold);color:var(--goldInk);border-radius:99px;padding:2px 10px;font-size:13px;font-weight:800}
+.prop .in{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px;align-items:end}
+.prop .in .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.prop small{display:block;font-size:12px;color:var(--mute);font-weight:700;margin-bottom:2px}
+</style>
+<main class="grid wrap">
+  <section class="card" aria-labelledby="betH">
+    <h2 id="betH">Your bet</h2>
+    <p class="note" style="margin-top:0">Everyone gets 100 play coins. Spread them across the big call and the side bets below.</p>
+    <form id="betForm">
+    <fieldset id="betFs">
+      <label for="name">Your name</label>
+      <input id="name" maxlength="30" placeholder="e.g. Aunty Pip" autocomplete="nickname">
+      <label id="pickL">The big call: boy or girl?</label>
+      <div class="pick" role="group" aria-labelledby="pickL">
+        <button type="button" class="b" data-p="boy" aria-pressed="false">Boy</button>
+        <button type="button" class="g" data-p="girl" aria-pressed="false">Girl</button>
+      </div>
+      <label for="stake">Coins on the big call</label>
+      <input type="number" id="stake" min="1" max="100" value="40" inputmode="numeric">
+      <p class="note">Pays from the shared pot: the fewer people on your side, the bigger your share.</p>
+
+      <div class="wallet" id="wallet" aria-live="polite"><span>Coins left</span><b id="left">60</b></div>
+      <h3 style="font:700 20px Fredoka,sans-serif;margin:14px 0 0">Side bets</h3>
+      <p class="note" style="margin-top:4px">Fixed multiples: a 5-coin bet at 20× wins 100. Leave a stake at 0 to guess just for fun.</p>
+      <div id="props"></div>
+
+      <button class="go" id="goBtn" type="submit">Place bet</button>
+    </fieldset>
+    </form>
+    <p id="msg" role="status"></p>
+    <p class="note">One bet per phone; you can change it until betting closes. <button class="ghost" id="delBtn" type="button" hidden>Withdraw my bet</button></p>
+  </section>
+
+  <section aria-labelledby="listH">
+    <h2 id="listH">The book</h2>
+    <style>
+    table{width:100%;border-collapse:collapse}
+    th{text-align:start;font-size:13px;color:var(--mute);padding:6px 8px;border-bottom:2px solid var(--line)}
+    td{padding:10px 8px;border-bottom:1px solid var(--line);font-weight:600;vertical-align:top}
+    td .g{display:block;font-size:13px;color:var(--mute);font-weight:600}
+    .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px}
+    .win td{background:color-mix(in srgb,var(--gold) 22%,transparent)}
+    #empty{color:var(--mute);font-weight:700}
+    .rm{background:none;color:var(--mute);min-height:32px;padding:0 6px;text-decoration:underline;font-weight:600}
+    .hit{color:#1b8a3a;font-weight:800}
+    @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0 3px 6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute)}.stack td:empty{display:none}}
+    </style>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Name</th><th>Call</th><th>Side bets</th><th id="payH" hidden>Won</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <p id="empty">No bets yet. Be the first.</p>
+    <button class="ghost" id="shareBtn" type="button">Copy link to share</button>
+  </section>
+</main>
+
+<style>
+#admin{display:none;padding:10px 18px 20px}
+#admin.on{display:block}
+#admin .card{border:3px dashed var(--line);background:transparent}
+.save{background:var(--ink);color:var(--bg);margin-top:18px}
+footer{padding:10px 18px 40px;text-align:center}
+#hostLogin{display:none;max-width:360px;margin:10px auto 0;gap:8px}
+#hostLogin.on{display:flex}
+</style>
+<section id="admin" class="wrap" aria-labelledby="admH">
+  <div class="card">
+    <h2 id="admH">Host controls</h2>
+    <p class="note" style="margin-top:0">Only someone with the host password sees this. Fill in the result as you learn it; each side bet settles once its answer is in.</p>
+    <form id="admForm">
+      <div class="row">
+        <div><label for="aName">Baby nickname</label><input id="aName" maxlength="30" placeholder="Baby"></div>
+        <div><label for="aDue">Due date</label><input type="date" id="aDue"></div>
+        <div><label for="aClose">Betting closes</label><input type="date" id="aClose"></div>
+      </div>
+      <label>The result</label>
+      <div class="row sub">
+        <div><label for="aRes">It's a…</label><select id="aRes"><option value="">Not revealed</option><option value="boy">Boy</option><option value="girl">Girl</option></select></div>
+        <div><label for="aBaby">Baby's name</label><input id="aBaby" maxlength="40"></div>
+        <div><label for="aDate">Born on</label><input type="date" id="aDate"></div>
+        <div><label for="aTime">At</label><input type="time" id="aTime"></div>
+        <div><label for="aLb">lb</label><input type="number" id="aLb" min="1" max="15"></div>
+        <div><label for="aOz">oz</label><input type="number" id="aOz" min="0" max="15"></div>
+        <div><label for="aLen">Length (in)</label><input type="number" id="aLen" min="12" max="26" step="0.5"></div>
+        <div><label for="aHair">Hair</label><select id="aHair"><option value="">Not known</option></select></div>
+      </div>
+      <label for="aClues">Clues (one per line)</label>
+      <textarea id="aClues" rows="4"></textarea>
+      <label for="aLink">Announcement link</label>
+      <input id="aLink" type="url" placeholder="https://">
+      <button class="save" type="submit">Save</button>
+      <span id="admMsg" class="note" role="status"></span>
+    </form>
+    <p class="note">To remove someone's bet, tap Remove next to it in the book. <button class="ghost" id="logout" type="button">Log out of host mode</button></p>
+  </div>
+</section>
+<footer>
+  <button class="ghost" id="hostBtn" type="button">Host login</button>
+  <form id="hostLogin"><input type="password" id="hostPw" placeholder="Host password" autocomplete="current-password"><button class="save" style="margin:0" type="submit">Go</button></form>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{if(!s||!/^\d{4}-\d{2}-\d{2}$/.test(s))return null;const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmtD=s=>{const d=pd(s);return d?d.toLocaleDateString(undefined,{day:'numeric',month:'short'}):''};
+const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+const fmtT=t=>{const[h,m]=t.split(':').map(Number);return `${(h%12)||12}:${String(m).padStart(2,'0')}${h<12?'am':'pm'}`};
+const fmtW=o=>`${Math.floor(o/16)} lb ${o%16} oz`;
+const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
+const DOWS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],HAIRS=['Bald','Fair','Brown','Dark','Red'],TIMINGS=['Early','On due date','Late'];
+const opts=(list,ph)=>`<option value="">${ph}</option>`+list.map(o=>`<option>${o}</option>`).join('');
+
+/* Side bets: key, title, odds text, input HTML, how to read the guess, how to show it, and how it settles (multiple, 0 = lost, null = not known yet) */
+const PROPS=[
+ {k:'date',t:'Birth date',odds:'Exact day 15× · within 2 days 4×',html:'<input type="date" id="p_date">',
+  read:()=>$('#p_date').value,fill:v=>$('#p_date').value=v||'',show:v=>fmtD(v),
+  settle:(v,a)=>{const x=pd(a.date),g=pd(v);if(!x)return null;const d=Math.abs(Math.round((x-g)/864e5));return d===0?15:d<=2?4:0}},
+ {k:'time',t:'Time of birth',odds:'Within 15 min 20× · within 1 hr 6×',html:'<input type="time" id="p_time">',
+  read:()=>$('#p_time').value,fill:v=>$('#p_time').value=v||'',show:fmtT,
+  settle:(v,a)=>{if(!a.time)return null;let d=Math.abs(mins(v)-mins(a.time));d=Math.min(d,1440-d);return d<=15?20:d<=60?6:0}},
+ {k:'dow',t:'Day of the week',odds:'6×',html:`<select id="p_dow">${opts(DOWS,'Pick a day')}</select>`,
+  read:()=>$('#p_dow').value,fill:v=>$('#p_dow').value=v||'',show:v=>v,
+  settle:(v,a)=>{const x=pd(a.date);if(!x)return null;return DOWS[(x.getDay()+6)%7]===v?6:0}},
+ {k:'timing',t:'Early, on the day, or late?',odds:'Early or late 2× · on the due date 20×',html:`<select id="p_timing">${opts(TIMINGS,'Pick one')}</select>`,
+  read:()=>$('#p_timing').value,fill:v=>$('#p_timing').value=v||'',show:v=>v==='On due date'?'On the day':v,
+  settle:(v,a)=>{const x=pd(a.date),d=pd(a.due);if(!x||!d)return null;const t=x<d?'Early':x>d?'Late':'On due date';return v!==t?0:t==='On due date'?20:2}},
+ {k:'weight',t:'Weight',odds:'Within 2 oz 10× · within 6 oz 3×',html:'<div class="two"><input type="number" id="p_lb" min="1" max="15" placeholder="lb" inputmode="numeric" aria-label="Pounds"><input type="number" id="p_oz" min="0" max="15" placeholder="oz" inputmode="numeric" aria-label="Ounces"></div>',
+  read:()=>{const lb=$('#p_lb').value;return lb===''?'':(+lb)*16+(+$('#p_oz').value||0)},fill:v=>{$('#p_lb').value=v===''||v==null?'':Math.floor(v/16);$('#p_oz').value=v===''||v==null?'':v%16},show:fmtW,
+  settle:(v,a)=>{if(a.lb===''||a.lb==null)return null;const d=Math.abs(v-((+a.lb)*16+(+a.oz||0)));return d<=2?10:d<=6?3:0}},
+ {k:'length',t:'Length (inches)',odds:'Within ½ in 8× · within 1 in 3×',html:'<input type="number" id="p_length" min="12" max="26" step="0.5" placeholder="e.g. 20" inputmode="decimal">',
+  read:()=>$('#p_length').value,fill:v=>$('#p_length').value=v??'',show:v=>v+' in',
+  settle:(v,a)=>{if(a.length===''||a.length==null)return null;const d=Math.abs(v-a.length);return d<=.5?8:d<=1?3:0}},
+ {k:'hair',t:'Hair at birth',odds:'3× · red 12×',html:`<select id="p_hair">${opts(HAIRS,'Pick one')}</select>`,
+  read:()=>$('#p_hair').value,fill:v=>$('#p_hair').value=v||'',show:v=>v+' hair',
+  settle:(v,a)=>{if(!a.hair)return null;return v!==a.hair?0:a.hair==='Red'?12:3}},
+ {k:'letter',t:"First letter of the baby's name",odds:'15×',html:'<input id="p_letter" maxlength="1" placeholder="A–Z" autocapitalize="characters">',
+  read:()=>$('#p_letter').value.trim().toUpperCase(),fill:v=>$('#p_letter').value=v||'',show:v=>'Name: '+v,
+  settle:(v,a)=>{const n=(a.baby||'').trim();if(!n)return null;return n[0].toUpperCase()===v?15:0}},
+];
+$('#props').innerHTML=PROPS.map(p=>`<div class="prop"><h3>${p.t}</h3><span class="odds">${p.odds}</span><div class="in"><div><small>Your guess</small>${p.html}</div><div><small>Coins</small><input type="number" class="ps" id="s_${p.k}" min="0" max="100" value="0" inputmode="numeric" aria-label="Coins on ${p.t}"></div></div></div>`).join('');
+$('#aHair').insertAdjacentHTML('beforeend',HAIRS.map(h=>`<option>${h}</option>`).join(''));
+
+let token=ls.get('bb_token');
+if(!token){const a=new Uint8Array(16);crypto.getRandomValues(a);token=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');ls.set('bb_token',token)}
+let myId=ls.get('bb_id'),hostPw=ls.get('bb_host'),isHost=false;
+let bets=[],game={},closed=false,pick=null,filled=false,admFilled=false,loaded=false;
+const status=t=>{$('#status').textContent=t};
+
+const SB_URL='https://ofnitoqwecyvsxhbnkar.supabase.co',SB_KEY='sb_publishable__QSnBgZNK6BaKcjHmi813w_YdUoR-OY';
+const RPC={state:'get_state',bet:'place_bet',withdraw:'withdraw_bet','host-remove':'host_remove','host-check':'host_check','host-save':'host_save'};
+async function api(name,body){
+  const r=await fetch(`${SB_URL}/rest/v1/rpc/${RPC[name]}`,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY},body:JSON.stringify(body||{})});
+  const j=await r.json().catch(()=>null);
+  if(!r.ok)throw new Error((j&&j.message)||'Something went wrong. Try again.');
+  return j;
+}
+function apply(st){bets=st.bets||[];game=st.game||{};closed=!!st.closed;loaded=true;status('');
+  if(myId&&!bets.some(b=>b.id===myId)){myId=null;ls.set('bb_id',null)}
+  fillMine();if(isHost)fillAdmin();render()}
+async function load(){try{apply(await api('state'))}catch(e){if(!loaded)status('Could not load the pool. Check your connection and refresh.')}}
+
+function totals(){let b=0,g=0,nb=0,ng=0;for(const x of bets){const s=+x.stake||0;if(x.pick==='boy'){b+=s;nb++}else if(x.pick==='girl'){g+=s;ng++}}return{b,g,nb,ng,pot:b+g}}
+function score(x){
+  const r=game.result,t=totals(),side=r==='boy'?t.b:t.g;
+  let won=r&&x.pick===r&&side>0?Math.round((+x.stake||0)*t.pot/side):0;const hits=[],parts=[];
+  for(const p of PROPS){const g=x.props?.[p.k];if(!g)continue;const m=p.settle(g.v,game);
+    if(m)won+=(+g.s||0)*m;
+    parts.push({txt:p.show(g.v)+(g.s?` (${g.s})`:''),hit:!!m,m});if(m)hits.push(`${p.t.toLowerCase()} ${m}×`)}
+  return{won,hits,parts};
+}
+
+function render(){
+  const t=totals(),nick=game.nick||'Baby';
+  $('#title').textContent=`${nick}: boy or girl?`;
+  const due=pd(game.due);let sub='Play money only. Winner takes the bragging rights.';
+  if(due){const days=Math.round((due-today())/864e5);sub=`Due ${fmtD(game.due)}${days>0?` · ${days} day${days===1?'':'s'} to go`:days===0?' · today!':''}. `+(game.close?(closed&&!game.result?'Betting is closed.':`Betting closes ${fmtD(game.close)}.`):'Play money only.')}
+  else if(closed&&!game.result)sub='Betting is closed.';
+  $('#sub').textContent=sub;
+  const bp=t.pot?Math.round(t.b/t.pot*100):50,gp=t.pot?100-bp:50;
+  $('#bPct').textContent=t.pot?bp+'%':'–';$('#gPct').textContent=t.pot?gp+'%':'–';
+  $('#bInfo').textContent=`${t.b} coins · ${t.nb} bet${t.nb===1?'':'s'}`;$('#gInfo').textContent=`${t.g} coins · ${t.ng} bet${t.ng===1?'':'s'}`;
+  $('#bPays').textContent=t.b?`pays ${(t.pot/t.b).toFixed(2)}×`:'pays –';$('#gPays').textContent=t.g?`pays ${(t.pot/t.g).toFixed(2)}×`:'pays –';
+  $('#barB').style.width=bp+'%';$('#barG').style.width=gp+'%';
+  $('#pot').textContent=`Big-call pot: ${t.pot} coins from ${bets.length} ${bets.length===1?'person':'people'}`;
+
+  const r=game.result,rv=$('#reveal'),sc={};for(const x of bets)sc[x.id]=score(x);
+  rv.className=r?'on':'';
+  if(r){rv.style.background=r==='boy'?'var(--boy)':'var(--girl)';
+    $('#revTitle').textContent=`It's a ${r}!`+(game.baby?` Welcome, ${game.baby}.`:'');
+    const top=[...bets].filter(x=>sc[x.id].won>0).sort((a,b)=>sc[b.id].won-sc[a.id].won).slice(0,3);
+    $('#revText').textContent=top.length?'Top of the leaderboard: '+top.map((x,i)=>`${i+1}. ${x.name||'Someone'} (${sc[x.id].won} coins)`).join(', ')+'.':'Nobody has won anything yet.'}
+  $('#payH').hidden=!r;
+
+  const clues=Array.isArray(game.clues)?game.clues.filter(Boolean):[],link=typeof game.link==='string'&&game.link.startsWith('https://')?game.link:'';
+  $('#clueList').innerHTML=clues.map(c=>`<li>${esc(c)}</li>`).join('');
+  const cl=$('#clueLink');cl.hidden=!link;if(link)cl.href=link;
+  $('#clues').hidden=!clues.length&&!link;
+
+  const list=[...bets].sort((a,b)=>r?(sc[b.id].won-sc[a.id].won)||(b.stake-a.stake):(b.stake-a.stake)||((a.at||0)-(b.at||0)));
+  $('#rows').innerHTML=list.map(x=>{const s=sc[x.id],col=x.pick==='boy'?'var(--boy)':'var(--girl)';
+    const guesses=s.parts.map(p=>`<span class="${p.hit?'hit':''}">${esc(p.txt)}</span>`).join(' · ');
+    return `<tr class="${r&&s.won?'win':''}"><td data-l="Name">${esc(x.name||'Someone')}${x.id===myId?' (you)':''}${isHost?` <button class="rm" data-rm="${esc(x.id)}" type="button">Remove</button>`:''}</td><td data-l="Call"><span class="dot" style="background:${col}"></span>${x.pick==='boy'?'Boy':'Girl'}, ${+x.stake||0}</td><td data-l="Side bets"><span class="g">${guesses||'None'}</span></td>${r?`<td data-l="Won">${s.won} coins</td>`:''}</tr>`}).join('');
+  $('#empty').hidden=bets.length>0;
+
+  const mine=bets.find(x=>x.id===myId);
+  $('#goBtn').textContent=mine?'Update my bet':'Place bet';$('#delBtn').hidden=!mine||closed;
+  $('#betFs').disabled=closed||!loaded;
+}
+
+function spent(){let n=+$('#stake').value||0;for(const e of document.querySelectorAll('.ps'))n+=+e.value||0;return n}
+function wallet(){const left=100-spent();$('#left').textContent=left;$('#wallet').classList.toggle('over',left<0)}
+$('#betForm').addEventListener('input',wallet);
+function setPick(p){pick=p;for(const b of document.querySelectorAll('.pick button'))b.setAttribute('aria-pressed',String(b.dataset.p===p))}
+for(const b of document.querySelectorAll('.pick button'))b.addEventListener('click',()=>setPick(b.dataset.p));
+const savedName=ls.get('bb_name');if(savedName)$('#name').value=savedName;
+
+function fillMine(){if(filled)return;filled=true;const m=bets.find(x=>x.id===myId);if(!m)return;
+  $('#name').value=m.name||'';setPick(m.pick);$('#stake').value=m.stake||1;
+  for(const p of PROPS){const g=m.props?.[p.k];p.fill(g?g.v:'');$('#s_'+p.k).value=g?g.s:0}
+  wallet()}
+function fillAdmin(){if(admFilled)return;admFilled=true;
+  $('#aName').value=game.nick||'';$('#aDue').value=game.due||'';$('#aClose').value=game.close||'';$('#aRes').value=game.result||'';
+  $('#aBaby').value=game.baby||'';$('#aDate').value=game.date||'';$('#aTime').value=game.time||'';
+  $('#aLb').value=game.lb??'';$('#aOz').value=game.oz??'';$('#aLen').value=game.length??'';$('#aHair').value=game.hair||'';
+  $('#aClues').value=(Array.isArray(game.clues)?game.clues:[]).join('\n');$('#aLink').value=game.link||''}
+
+$('#betForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#msg');
+  const name=$('#name').value.trim();
+  if(!name){m.textContent='Add your name first.';return}
+  if(!pick){m.textContent='Pick boy or girl.';return}
+  const stake=+$('#stake').value||0;
+  if(stake<1){m.textContent='Put at least 1 coin on the big call.';return}
+  if(spent()>100){m.textContent=`That's ${spent()} coins. Everyone gets 100, so trim a stake.`;return}
+  const props={};for(const p of PROPS){const v=p.read();if(v!=='')props[p.k]={v,s:+$('#s_'+p.k).value||0}}
+  m.textContent='Saving…';$('#goBtn').disabled=true;
+  try{const j=await api('bet',{p_id:myId||'',p_token:token,p_name:name,p_pick:pick,p_stake:stake,p_props:props});myId=j.id;ls.set('bb_id',myId);ls.set('bb_name',name);apply(j.state);m.textContent=`You're in: ${stake} coins on ${pick}${Object.keys(props).length?` plus ${Object.keys(props).length} side bet${Object.keys(props).length===1?'':'s'}`:''}.`}
+  catch(err){m.textContent=err.message}
+  finally{$('#goBtn').disabled=false}});
+$('#delBtn').addEventListener('click',async()=>{try{const j=await api('withdraw',{p_id:myId,p_token:token});myId=null;ls.set('bb_id',null);filled=true;setPick(null);apply(j);$('#msg').textContent='Bet withdrawn.'}catch(e){$('#msg').textContent=e.message}});
+$('#rows').addEventListener('click',async e=>{const id=e.target.closest('[data-rm]')?.dataset.rm;if(!id||!isHost)return;
+  try{apply(await api('host-remove',{p_password:hostPw,p_id:id}))}catch(err){$('#admMsg').textContent=' '+err.message}});
+$('#shareBtn').addEventListener('click',async()=>{const u=location.origin+location.pathname;try{await navigator.clipboard.writeText(u);$('#shareBtn').textContent='Link copied'}catch{$('#shareBtn').textContent=u}});
+
+async function enterHost(pw){try{const ok=await api('host-check',{p_password:pw});if(ok!==true)throw new Error('Wrong host password.');
+  hostPw=pw;ls.set('bb_host',pw);isHost=true;$('#admin').className='wrap on';$('#hostBtn').hidden=true;$('#hostLogin').className='';admFilled=false;fillAdmin();render();return true}
+  catch(e){ls.set('bb_host',null);return e.message}}
+$('#hostBtn').addEventListener('click',()=>{$('#hostLogin').className='on';$('#hostPw').focus()});
+$('#hostLogin').addEventListener('submit',async e=>{e.preventDefault();const r=await enterHost($('#hostPw').value);if(r!==true){$('#hostPw').value='';$('#hostPw').placeholder=r}});
+$('#logout').addEventListener('click',()=>{ls.set('bb_host',null);hostPw=null;isHost=false;$('#admin').className='wrap';$('#hostBtn').hidden=false;render()});
+$('#admForm').addEventListener('submit',async e=>{e.preventDefault();
+  const g={nick:$('#aName').value,due:$('#aDue').value,close:$('#aClose').value,result:$('#aRes').value,baby:$('#aBaby').value,date:$('#aDate').value,time:$('#aTime').value,lb:$('#aLb').value,oz:$('#aOz').value,length:$('#aLen').value,hair:$('#aHair').value,clues:$('#aClues').value.split('\n'),link:$('#aLink').value.trim()};
+  $('#admMsg').textContent=' Saving…';try{apply(await api('host-save',{p_password:hostPw,p_game:g}));$('#admMsg').textContent=' Saved.'}catch(err){$('#admMsg').textContent=' '+err.message}});
+
+wallet();render();
+load().then(()=>{if(hostPw)enterHost(hostPw)});
+setInterval(()=>{if(!document.hidden)load()},15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+}
+</script>
+</body>
+</html>
